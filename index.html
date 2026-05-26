@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학습 플래너</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body data-theme="blue">
+  <!-- Top Navigation -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <h1 class="app-title">학습 플래너</h1>
+      <nav class="tab-nav" role="tablist" aria-label="메인 탐색">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="page-dashboard" id="tab-dashboard" data-page="dashboard">대시보드</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="page-subjects" id="tab-subjects" data-page="subjects">과목 관리</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="page-logs" id="tab-logs" data-page="logs">학습 기록</button>
+      </nav>
+      <div class="theme-selector" aria-label="테마 선택">
+        <button class="theme-dot theme-dot--blue" data-theme-value="blue" title="파란색 테마" aria-label="파란색 테마"></button>
+        <button class="theme-dot theme-dot--gray" data-theme-value="gray" title="회색 테마" aria-label="회색 테마"></button>
+        <button class="theme-dot theme-dot--orange" data-theme-value="orange" title="주황색 테마" aria-label="주황색 테마"></button>
+        <button class="theme-dot theme-dot--black" data-theme-value="black" title="검정색 테마" aria-label="검정색 테마"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Page 1: 대시보드 -->
+    <section class="page active" id="page-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+      <!-- 오늘의 학습 현황 -->
+      <div class="section-block">
+        <h2 class="page-title">대시보드</h2>
+        <p class="today-date" id="today-date"></p>
+        <div class="summary-cards">
+          <div class="summary-card">
+            <span class="summary-label">오늘 공부 시간</span>
+            <span class="summary-value" id="today-hours">0시간</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">오늘 공부한 페이지</span>
+            <span class="summary-value" id="today-pages">0페이지</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 과목별 진행 상황 -->
+      <div class="section-block">
+        <h3 class="section-title">과목별 진행 상황</h3>
+        <div id="subject-progress-list"></div>
+        <div class="empty-state" id="dashboard-empty" hidden>
+          <p>등록된 과목이 없습니다.</p>
+          <button class="btn btn-primary" id="btn-go-subjects">과목 관리로 이동</button>
+        </div>
+      </div>
+
+      <!-- 계획 대비 진행 그래프 -->
+      <div class="section-block" id="chart-section" hidden>
+        <h3 class="section-title">계획 대비 진행 그래프</h3>
+        <div class="chart-controls">
+          <select id="chart-subject-select">
+            <option value="">과목을 선택하세요</option>
+          </select>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="progress-chart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-color legend-plan"></span>계획</span>
+          <span class="legend-item"><span class="legend-color legend-actual"></span>실제 진행</span>
+          <span class="legend-item"><span class="legend-color legend-today"></span>오늘</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 2: 과목 관리 -->
+    <section class="page" id="page-subjects" role="tabpanel" aria-labelledby="tab-subjects" hidden>
+      <div class="section-header">
+        <h2 class="page-title">과목 관리</h2>
+        <button class="btn btn-primary" id="btn-add-subject">+ 과목 추가</button>
+      </div>
+
+      <div id="subject-list"></div>
+      <div class="empty-state" id="subjects-empty" hidden>
+        <p>아직 등록된 과목이 없습니다.</p>
+        <p class="text-secondary">위의 "과목 추가" 버튼으로 과목을 등록하세요.</p>
+      </div>
+    </section>
+
+    <!-- Page 3: 학습 기록 -->
+    <section class="page" id="page-logs" role="tabpanel" aria-labelledby="tab-logs" hidden>
+      <h2 class="page-title">학습 기록</h2>
+
+      <!-- Add Study Log Form -->
+      <div class="section-block log-form-section">
+        <h3 class="section-title">학습 기록 추가</h3>
+        <form class="log-form" id="log-form">
+          <div class="log-form-grid">
+            <div class="form-group">
+              <label for="log-subject">과목 선택</label>
+              <select id="log-subject" required>
+                <option value="">과목을 선택하세요</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="log-date">날짜</label>
+              <input type="date" id="log-date" required>
+            </div>
+            <div class="form-group">
+              <label for="log-hours">공부 시간</label>
+              <input type="number" id="log-hours" step="0.5" min="0" max="24" placeholder="시간" required>
+            </div>
+            <div class="form-group">
+              <label for="log-pages">공부한 페이지 수</label>
+              <input type="number" id="log-pages" min="0" placeholder="페이지" required>
+            </div>
+            <div class="form-group form-group--wide">
+              <label for="log-memo">메모</label>
+              <input type="text" id="log-memo" placeholder="메모 (선택)">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-add-log">기록 추가</button>
+        </form>
+      </div>
+
+      <!-- Study Log Table -->
+      <div class="section-block">
+        <h3 class="section-title">최근 학습 기록</h3>
+        <div class="table-wrapper" id="log-table-wrapper">
+          <table class="log-table" id="log-table">
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>과목</th>
+                <th>공부 시간</th>
+                <th>페이지</th>
+                <th>메모</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="logs-empty" hidden>
+          <p>아직 학습 기록이 없습니다.</p>
+        </div>
+      </div>
+
+      <!-- Weekly Summary -->
+      <div class="section-block">
+        <h3 class="section-title">이번 주 요약</h3>
+        <div class="summary-cards">
+          <div class="summary-card">
+            <span class="summary-label">이번 주 총 공부 시간</span>
+            <span class="summary-value" id="weekly-hours">0시간</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">이번 주 총 페이지</span>
+            <span class="summary-value" id="weekly-pages">0페이지</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subject Add/Edit Dialog -->
+  <dialog id="subject-dialog" closedby="any" aria-labelledby="subject-dialog-title">
+    <form method="dialog" id="subject-form">
+      <h2 id="subject-dialog-title">과목 추가</h2>
+      <div class="dialog-body">
+        <div class="form-group">
+          <label for="subject-name">과목명</label>
+          <input type="text" id="subject-name" required placeholder="예: 수학 기본">
+        </div>
+        <div class="form-group">
+          <label for="subject-emoji">아이콘</label>
+          <div class="emoji-picker">
+            <input type="text" id="subject-emoji" required maxlength="2" value="📘">
+            <div class="emoji-quick-picks" id="emoji-picks">
+              <button type="button" data-emoji="📘">📘</button>
+              <button type="button" data-emoji="📐">📐</button>
+              <button type="button" data-emoji="🔬">🔬</button>
+              <button type="button" data-emoji="🌍">🌍</button>
+              <button type="button" data-emoji="💻">💻</button>
+              <button type="button" data-emoji="🎨">🎨</button>
+              <button type="button" data-emoji="🎵">🎵</button>
+              <button type="button" data-emoji="📝">📝</button>
+              <button type="button" data-emoji="🧪">🧪</button>
+              <button type="button" data-emoji="📊">📊</button>
+              <button type="button" data-emoji="🇬🇧">🇬🇧</button>
+              <button type="button" data-emoji="🇯🇵">🇯🇵</button>
+              <button type="button" data-emoji="📕">📕</button>
+              <button type="button" data-emoji="📗">📗</button>
+              <button type="button" data-emoji="📙">📙</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="subject-total-pages">전체 페이지 수</label>
+          <input type="number" id="subject-total-pages" required min="1" placeholder="전체 페이지 수">
+        </div>
+        <div class="form-group">
+          <label for="subject-start-page">시작 페이지</label>
+          <input type="number" id="subject-start-page" value="1" min="1" placeholder="시작 페이지">
+        </div>
+        <div class="form-group">
+          <label for="subject-target-date">학습 예정일</label>
+          <input type="date" id="subject-target-date" required>
+        </div>
+        <div class="form-group">
+          <label>학습 요일</label>
+          <div class="day-picker" id="day-picker">
+            <label class="day-check"><input type="checkbox" name="study-day" value="1" checked><span>월</span></label>
+            <label class="day-check"><input type="checkbox" name="study-day" value="2" checked><span>화</span></label>
+            <label class="day-check"><input type="checkbox" name="study-day" value="3" checked><span>수</span></label>
+            <label class="day-check"><input type="checkbox" name="study-day" value="4" checked><span>목</span></label>
+            <label class="day-check"><input type="checkbox" name="study-day" value="5" checked><span>금</span></label>
+            <label class="day-check"><input type="checkbox" name="study-day" value="6"><span>토</span></label>
+            <label class="day-check"><input type="checkbox" name="study-day" value="0"><span>일</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-subject">취소</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-subject">저장</button>
+      </div>
+      <input type="hidden" id="subject-edit-id" value="">
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Dialog -->
+  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-body">
+      <h2 id="confirm-dialog-title">삭제 확인</h2>
+      <p id="confirm-dialog-message">정말 삭제하시겠습니까?</p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="btn-confirm-cancel">취소</button>
+      <button type="button" class="btn btn-danger" id="btn-confirm-ok">삭제</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
